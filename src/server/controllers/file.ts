@@ -36,8 +36,7 @@ class UserConfig {
     ...TestYouTubeCollections,
   };
 
-  // sanitize the input using userConfig.listCollections() on the backend before calling this
-  getCollection(name: string): CollectionConfig {
+  getCollection(name: keyof typeof this.collections): CollectionConfig {
     const collectionConfig = this.collections[name];
     if (!collectionConfig) {
       throw new Error("Collection does not exist (this should not happen)");
@@ -70,10 +69,13 @@ export const fileRouter = createTRPCRouter({
         throw new Error("Collection does not exist");
       }
       const collectionConfig = userConfig.getCollection(input.collectionName);
-      if (collectionConfig.type === "markdown") {
-        return getMarkdownFiles(collectionConfig.location);
-      } else if (collectionConfig.type === "jsonl") {
-        return getJsonl(collectionConfig.location);
+      switch (collectionConfig.type) {
+        case "markdown":
+          return getMarkdownFiles(collectionConfig.location);
+        case "jsonl":
+          return getJsonl(collectionConfig.location);
+        default:
+          throw new Error("Collection type not implemented yet");
       }
     }),
 });
