@@ -4,13 +4,20 @@ import { DataTable } from "../../../components/data-table/data-table";
 import { api } from "~/trpc/react";
 import { EagerCollection } from "~/lib/collection";
 import { Slider } from "~/components/ui/slider";
-import { useState } from "react";
+import { use, useState } from "react";
 
-export default function DemoPage() {
+export default function DemoPage({
+  params,
+}: {
+  params: Promise<{ slug: Array<string> }>;
+}) {
   // TODO: get collectionName from url route params
   // const {} = api.file.getCollection({ collectionName: "artists" });
+
+  const { slug } = use(params);
+
   const { data, isLoading, isError } = api.file.getCollection.useQuery({
-    collectionName: "artists",
+    collectionName: slug.join("."),
   });
 
   const [minPercentageForColumns, setMinPercentageForColumns] = useState(0.2);
