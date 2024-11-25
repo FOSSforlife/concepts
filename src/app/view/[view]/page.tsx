@@ -3,6 +3,8 @@
 import { DataTable } from "../data-table";
 import { api } from "~/trpc/react";
 import { EagerCollection } from "~/lib/collection";
+import { Slider } from "~/components/ui/slider";
+import { useState } from "react";
 
 export default function DemoPage() {
   // TODO: get collectionName from url route params
@@ -10,6 +12,8 @@ export default function DemoPage() {
   const { data, isLoading, isError } = api.file.getCollection.useQuery({
     collectionName: "artists",
   });
+
+  const [minPercentageForColumns, setMinPercentageForColumns] = useState(0.2);
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -25,7 +29,19 @@ export default function DemoPage() {
 
   return (
     <div className="container mx-auto py-10">
-      <DataTable collection={collection} minPercentageForColumns={0.1} />
+      <Slider
+        className="mb-5"
+        defaultValue={[0.2]}
+        max={1}
+        min={0}
+        step={0.1}
+        value={[minPercentageForColumns]}
+        onValueChange={(e) => setMinPercentageForColumns(e[0] ?? 0)}
+      ></Slider>
+      <DataTable
+        collection={collection}
+        minPercentageForColumns={minPercentageForColumns}
+      />
     </div>
   );
 }
