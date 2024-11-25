@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTable } from "../data-table";
+import { DataTable } from "../../../components/data-table/data-table";
 import { api } from "~/trpc/react";
 import { EagerCollection } from "~/lib/collection";
 import { Slider } from "~/components/ui/slider";
