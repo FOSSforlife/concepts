@@ -1,5 +1,5 @@
-import { postRouter } from "~/server/api/controllers/post";
-import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
+import { postRouter } from "~/server/controllers/post";
+import { createCallerFactory, createTRPCRouter } from "~/server/trpc";
 import { fileRouter } from "./controllers/file";
 
 /**

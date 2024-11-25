@@ -15,16 +15,20 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { EagerCollection } from "~/lib/collection";
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
-  data: TData[];
+interface DataTableProps {
+  collection: EagerCollection;
+  minPercentageForColumns?: number;
 }
 
-export function DataTable<TData, TValue>({
-  columns,
-  data,
-}: DataTableProps<TData, TValue>) {
+export function DataTable({
+  collection,
+  minPercentageForColumns,
+}: DataTableProps) {
+  const data = collection.tableData();
+  const columns = collection.columnDef(minPercentageForColumns);
+
   const table = useReactTable({
     data,
     columns,

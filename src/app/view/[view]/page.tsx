@@ -1,18 +1,31 @@
-import { columns } from "../columns";
-import { type Payment, payments } from "../../../../.temp/payments/payments";
+"use client";
+
 import { DataTable } from "../data-table";
+import { api } from "~/trpc/react";
+import { EagerCollection } from "~/lib/collection";
 
-async function getData(): Promise<Payment[]> {
-  // Fetch data from your API here.
-  return payments;
-}
+export default function DemoPage() {
+  // TODO: get collectionName from url route params
+  // const {} = api.file.getCollection({ collectionName: "artists" });
+  const { data, isLoading, isError } = api.file.getCollection.useQuery({
+    collectionName: "artists",
+  });
 
-export default async function DemoPage() {
-  const data = await getData();
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (isError || !data) {
+    return <div>Error</div>;
+  }
+
+  // const firstEntry = artists.values().next().value;
+
+  const collection = new EagerCollection(data);
 
   return (
     <div className="container mx-auto py-10">
-      <DataTable columns={columns} data={data} />
+      <DataTable collection={collection} minPercentageForColumns={0.1} />
     </div>
   );
 }
