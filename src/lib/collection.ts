@@ -13,7 +13,9 @@ interface Field {
 export function getAllFields(items: Array<Item>): Array<Field> {
   const fields = new MapSet<string, Item>();
   for (const item of items) {
-    for (const field of item.data) {
+    for (const field of item.data.filter(
+      ([_, value]) => (value ?? "").toString().length > 0,
+    )) {
       fields.add(field[0], item);
     }
   }
