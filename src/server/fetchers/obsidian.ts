@@ -46,8 +46,11 @@ async function* loadFiles(directory: string): AsyncGenerator<FileContent> {
 export async function getMarkdownFiles(dir: string): Promise<Array<Item>> {
   const result = new Array<Item>();
   for await (const { fileName, content } of loadFiles(dir)) {
-    const { attributes, body } = fm<ItemMetadata>(content); // TODO: Cache the body so we can re-serialize
-    result.push({ data: [...getEntries(attributes), ["file.name", fileName]] });
+    const { attributes, body } = fm<ItemMetadata>(content);
+    result.push({
+      data: [...getEntries(attributes), ["file.name", fileName]],
+      notes: { raw: body },
+    });
   }
   return result;
 }

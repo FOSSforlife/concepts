@@ -1,6 +1,6 @@
 ## Project structure
 
-- Currently using T3 Stack (Next.js + tRPC) to test things out, then will migrate to either Electron or Tauri to improve portability and security.
+- Currently using T3 Stack (Next.js + tRPC) to test things out, then will migrate to either Electron or Tauri for better portability and security.
 
 ## Compatible collection formats
 

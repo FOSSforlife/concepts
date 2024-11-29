@@ -2,8 +2,7 @@ import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "~/server/trpc";
 import { getMarkdownFiles } from "../fetchers/obsidian";
-import { TestMusicCollectionArtists } from "../../../.temp/artists-collection";
-import { TestYouTubeCollections } from "../../../.temp/youtube";
+import { TestCollections } from "../../../.temp/test-collections";
 import { getJsonl } from "../fetchers/jsonl";
 
 // retrieve list of markdown files
@@ -21,6 +20,10 @@ export function getEntries(item: ItemMetadata): ItemMetadataEntries {
 
 export interface Item {
   data: ItemMetadataEntries;
+  notes?: {
+    raw?: string;
+    sections?: any;
+  };
 }
 // type Option<T> = T | null;
 
@@ -29,23 +32,36 @@ export interface CollectionConfig {
   type: "markdown" | "jsonl";
 }
 
+export interface DatabaseConfig {
+  collections: Record<string, CollectionConfig>;
+}
+
 // TODO: Replace with actual persistent storage
 class UserConfig {
-  private collections: Record<string, CollectionConfig> = {
-    artists: TestMusicCollectionArtists,
-    ...TestYouTubeCollections,
-  };
+  private databases: Record<string, DatabaseConfig> = TestCollections;
 
-  getCollection(name: keyof typeof this.collections): CollectionConfig {
-    const collectionConfig = this.collections[name];
+  getCollection(
+    databaseName: keyof typeof this.databases,
+    collectionName: keyof (typeof this.databases)[typeof databaseName]["collections"],
+  ): CollectionConfig {
+    const databaseConfig = this.databases[databaseName];
+    if (!databaseConfig) {
+      throw new Error(
+        `Database does not exist (this should not happen): ${databaseName}`,
+      );
+    }
+
+    const collectionConfig = databaseConfig.collections[collectionName];
     if (!collectionConfig) {
-      throw new Error("Collection does not exist (this should not happen)");
+      throw new Error(
+        `Collection does not exist (this should not happen): ${collectionName}`,
+      );
     }
     return collectionConfig;
   }
 
-  listCollections(): Array<string> {
-    return Object.keys(this.collections);
+  listDatabases(): Array<string> {
+    return Object.keys(this.databases);
   }
 }
 const userConfig = new UserConfig();
@@ -61,14 +77,17 @@ export const fileRouter = createTRPCRouter({
     return data;
   }),
   getCollection: publicProcedure
-    .input(z.object({ collectionName: z.string() }))
+    .input(z.object({ databaseName: z.string(), collectionName: z.string() }))
     .query(async ({ input }): Promise<Array<Item>> => {
-      const collections = userConfig.listCollections();
-      if (!collections.includes(input.collectionName)) {
-        console.error({ collections, input });
+      const databases = userConfig.listDatabases();
+      if (!databases.includes(input.databaseName)) {
+        console.error({ databases, input });
         throw new Error("Collection does not exist");
       }
-      const collectionConfig = userConfig.getCollection(input.collectionName);
+      const collectionConfig = userConfig.getCollection(
+        input.databaseName,
+        input.collectionName,
+      );
       switch (collectionConfig.type) {
         case "markdown":
           return getMarkdownFiles(collectionConfig.location);

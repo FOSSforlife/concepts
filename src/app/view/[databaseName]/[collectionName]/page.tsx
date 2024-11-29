@@ -1,6 +1,6 @@
 "use client";
 
-import { DataTable } from "../../../components/data-table/data-table";
+import { DataTable } from "../../../../components/data-table/data-table";
 import { api } from "~/trpc/react";
 import { EagerCollection } from "~/lib/collection";
 import { Slider } from "~/components/ui/slider";
@@ -9,15 +9,16 @@ import { use, useState } from "react";
 export default function DemoPage({
   params,
 }: {
-  params: Promise<{ slug: Array<string> }>;
+  params: Promise<{ collectionName: string; databaseName: string }>;
 }) {
   // TODO: get collectionName from url route params
   // const {} = api.file.getCollection({ collectionName: "artists" });
 
-  const { slug } = use(params);
+  const { collectionName, databaseName } = use(params);
 
   const { data, isLoading, isError } = api.file.getCollection.useQuery({
-    collectionName: slug.join("."),
+    collectionName,
+    databaseName,
   });
 
   const [minPercentageForColumns, setMinPercentageForColumns] = useState(0.2);
