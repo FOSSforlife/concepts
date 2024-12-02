@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { createTRPCRouter, publicProcedure } from "~/server/trpc";
-import { getMarkdownFiles } from "../fetchers/obsidian";
-import { TestCollections } from "../../../.temp/test-collections";
-import { getJsonl } from "../fetchers/jsonl";
+import { createTRPCRouter, publicProcedure } from '~/server/trpc';
+import { getMarkdownFiles } from '../loaders/obsidian';
+import { TestCollections } from '../../../.temp/test-collections';
+import { getJsonl } from '../loaders/jsonl';
 
 // retrieve list of markdown files
 // for each file, parse frontmatter into a flattened format (ItemMetadata)
@@ -29,7 +29,7 @@ export interface Item {
 
 export interface CollectionConfig {
   location: string;
-  type: "markdown" | "jsonl";
+  type: 'markdown' | 'jsonl';
 }
 
 export interface DatabaseConfig {
@@ -40,10 +40,10 @@ export interface DatabaseConfig {
 class UserConfig {
   private databases: Record<string, DatabaseConfig> = TestCollections;
 
-  getCollection(
+  async getCollection(
     databaseName: keyof typeof this.databases,
-    collectionName: keyof (typeof this.databases)[typeof databaseName]["collections"],
-  ): CollectionConfig {
+    collectionName: keyof (typeof this.databases)[typeof databaseName]['collections'],
+  ): Promise<CollectionConfig> {
     const databaseConfig = this.databases[databaseName];
     if (!databaseConfig) {
       throw new Error(
@@ -69,10 +69,10 @@ const userConfig = new UserConfig();
 export const fileRouter = createTRPCRouter({
   testData: publicProcedure.query(async (): Promise<ItemMetadataEntries> => {
     const data: ItemMetadataEntries = [
-      ["author", "Theodore Roosevelt"],
-      ["source", "https://vox.com"],
-      ["file.size", 128],
-      ["file.ctime", new Date()],
+      ['author', 'Theodore Roosevelt'],
+      ['source', 'https://vox.com'],
+      ['file.size', 128],
+      ['file.ctime', new Date()],
     ];
     return data;
   }),
@@ -82,19 +82,19 @@ export const fileRouter = createTRPCRouter({
       const databases = userConfig.listDatabases();
       if (!databases.includes(input.databaseName)) {
         console.error({ databases, input });
-        throw new Error("Collection does not exist");
+        throw new Error('Collection does not exist');
       }
-      const collectionConfig = userConfig.getCollection(
+      const collectionConfig = await userConfig.getCollection(
         input.databaseName,
         input.collectionName,
       );
       switch (collectionConfig.type) {
-        case "markdown":
+        case 'markdown':
           return getMarkdownFiles(collectionConfig.location);
-        case "jsonl":
+        case 'jsonl':
           return getJsonl(collectionConfig.location);
         default:
-          throw new Error("Collection type not implemented yet");
+          throw new Error('Collection type not implemented yet');
       }
     }),
 });
