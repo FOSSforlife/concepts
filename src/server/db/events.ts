@@ -20,7 +20,7 @@ const events = sqliteTable('events', {
   id: integer(),
   action: text(),
   resource: integer(), // page:section, page:field
-  date: date({ mode: 'timestamp_ms' }),
+  date: date({ mode: 'timestamp' }),
   oldContent: text(),
   newContent: text(),
 });

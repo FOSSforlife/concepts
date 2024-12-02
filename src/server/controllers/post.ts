@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { createTRPCRouter, publicProcedure } from "~/server/trpc";
-import { posts } from "~/server/db/schema";
+import { createTRPCRouter, publicProcedure } from '~/server/trpc';
+import { posts } from '~/server/db/notes';
 
 export const postRouter = createTRPCRouter({
   hello: publicProcedure
