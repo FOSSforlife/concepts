@@ -1,8 +1,7 @@
 import { z } from 'zod';
-
 import { createTRPCRouter, publicProcedure } from '~/server/trpc';
 import { getMarkdownFiles } from '../loaders/obsidian';
-import { TestCollections } from '../../../.temp/test-collections';
+import TestDatabases from '../../../.temp/.config/concepts/databases';
 import { getJsonl } from '../loaders/jsonl';
 
 // retrieve list of markdown files
@@ -38,7 +37,7 @@ export interface DatabaseConfig {
 
 // TODO: Replace with actual persistent storage
 class UserConfig {
-  private databases: Record<string, DatabaseConfig> = TestCollections;
+  private databases: Record<string, DatabaseConfig> = TestDatabases;
 
   async getCollection(
     databaseName: keyof typeof this.databases,

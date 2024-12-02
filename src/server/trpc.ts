@@ -6,11 +6,22 @@
  * TL;DR - This is where all the tRPC server stuff is created and plugged in. The pieces you will
  * need to use are documented accordingly near the end.
  */
-import { initTRPC } from "@trpc/server";
-import superjson from "superjson";
-import { ZodError } from "zod";
+import { initTRPC } from '@trpc/server';
+import superjson from 'superjson';
+import { ZodError } from 'zod';
 
-import { db } from "~/server/db";
+import { db } from '~/server/db';
+import { paths } from './helpers/env-paths';
+import { join } from 'path';
+import { readdir } from 'fs/promises';
+import { DatabaseConfig } from './controllers/file';
+
+// export const loadUserConfig = async (): Promise<Record<string, DatabaseConfig>> => {
+//   const databaseDirs = await readdir(join(paths.config, 'databases'));
+//   const userConfig = Object.fromEntries(await Promise.all(databaseDirs.map(async dir => {
+//     return [dir, await import(join(dir, 'index.ts'))]
+//   })))
+// }
 
 /**
  * 1. CONTEXT
@@ -25,8 +36,10 @@ import { db } from "~/server/db";
  * @see https://trpc.io/docs/server/context
  */
 export const createTRPCContext = async (opts: { headers: Headers }) => {
+  // const userConfig = await import();
   return {
     db,
+    // userConfig,
     ...opts,
   };
 };
@@ -40,6 +53,7 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
  */
 const t = initTRPC.context<typeof createTRPCContext>().create({
   transformer: superjson,
+  allowOutsideOfServer: true,
   errorFormatter({ shape, error }) {
     return {
       ...shape,
